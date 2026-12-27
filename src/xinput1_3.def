@@ -1,0 +1,6 @@
+LIBRARY "XINPUT1_3.dll"
+EXPORTS
+  XInputGetState=proxy_GetState @2
+  XInputSetState=proxy_SetState @3
+  XInputGetCapabilities=proxy_GetCapabilities @4
+  XInputEnable=proxy_Enable @5
