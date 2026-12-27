@@ -13,11 +13,11 @@ Checked on 27 December 2026 with `BlackOps.exe` (SP/Zombies) and `BlackOpsMP.exe
   - Networking: 16-byte `netadr_t` (default port `3074`), `CL_Connect_f`, `NET_StringToAdr`, `NET_OutOfBandPrint`, `CL_ConnectionlessPacket` (BO1 register ABI `eax=localClientNum`, 1 caller SP / 2 callers MP), `SVC_ConnectionlessPacket` (1 caller each).
   - Dedicated server: `com_dedicated` dvar pointer (MP), `map_rotate` / `sv_mapRotation`.
 - Pre-entry selftests (`BO1_CLIENT_LAUNCH=1 BO1_CLIENT_SELFTEST=1 tests/real.sh BlackOps.exe` and `BlackOpsMP.exe`) verify all 74 checks across engine commands/dvars, IAT hooks, scheduler, BO1 plaintext RawFile GSC + RFC-1950 zlib packing, Demonware crypto + Auth/Lobby/STUN + local `bdStorage`/`bdProfiles`, OOB networking, dedicated rotation/rcon/ownership gate, server list/favorites, and friends/parties (ready-up, follow-the-leader, return-to-lobby).
-- Both `BlackOps.exe` and `BlackOpsMP.exe` have completely unpacked `.text` sections (no `.conceal` and no `.bind`).
+- Both `BlackOps.exe` and `BlackOpsMP.exe` have completely unpacked `.text` sections (no `.conceal` and no `.bind`), and `WS2_32.dll #10` (`ioctlsocket`) is mapped per-DLL separately from `WS2_32.dll #12` (`inet_ntoa`).
 
 ## Not shown yet
 
-- Reaching the in-game menus and live matches: both binaries include a store startup check at launch, so full live gameplay needs confirmation when launched normally with the store client running.
+- Reaching the in-game menus and live matches without the store client running: live launch testing confirmed both binaries contain store CEG runtime checks (`BlackOpsMP.exe` calls `ExitProcess(0)` with sentinel return address `0x8000dead`; `BlackOps.exe` creates a `*.STEAMSTART` marker and blocks). Launching live therefore requires an owned copy with the store client running (pass `-realsteam` to keep the real store API active).
 - Live multi-client dedicated server hosting, server browser refresh, and multi-client party sessions.
 
 ## Judgement per feature

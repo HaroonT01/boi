@@ -1,0 +1,21 @@
+LIBRARY "steam_api.dll"
+EXPORTS
+  SteamAPI_Init
+  SteamAPI_Shutdown
+  SteamAPI_RestartAppIfNecessary
+  SteamAPI_RunCallbacks
+  SteamAPI_RegisterCallback
+  SteamAPI_UnregisterCallback
+  SteamAPI_RegisterCallResult
+  SteamAPI_UnregisterCallResult
+  SteamUser
+  SteamFriends
+  SteamUtils
+  SteamApps
+  SteamUserStats
+  SteamNetworking
+  SteamGameServer_Init
+  SteamGameServer_Shutdown
+  SteamGameServer_RunCallbacks
+  SteamGameServer
+  SteamMasterServerUpdater

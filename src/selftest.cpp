@@ -231,6 +231,8 @@ void run_if_asked() {
     check(hook::original_import("wsock32.dll", "#52") != nullptr &&
               hook::original_import("wsock32.dll", "#18") != nullptr &&
               hook::original_import("ws2_32.dll", "#4") != nullptr &&
+              hook::original_import("ws2_32.dll", "#10") != nullptr &&
+              hook::original_import("ws2_32.dll", "#12") == nullptr &&
               hook::original_import("ws2_32.dll", "#19") != nullptr &&
               hook::original_import("ws2_32.dll", "#16") != nullptr,
           "patch split WSOCK32.dll and WS2_32.dll IAT imports for Demonware");

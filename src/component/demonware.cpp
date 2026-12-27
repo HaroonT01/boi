@@ -51,12 +51,22 @@ std::string to_lower(const std::string_view sv) {
   return out;
 }
 
-// BO1 splits Winsock ordinals across WSOCK32.dll and WS2_32.dll; check both cleanly.
+// BO1 splits Winsock ordinals across WSOCK32.dll and WS2_32.dll.
+// Note that ioctlsocket has DIFFERENT ordinals in the two DLLs:
+//   WSOCK32.dll #12 = ioctlsocket  (#10 = inet_addr, #11 = inet_ntoa)
+//   WS2_32.dll  #10 = ioctlsocket  (#11 = inet_addr, #12 = inet_ntoa)
 void *orig_winsock(const char *ordinal) {
   if (void *p = hook::original_import("ws2_32.dll", ordinal)) {
     return p;
   }
   return hook::original_import("wsock32.dll", ordinal);
+}
+
+void *orig_ioctlsocket() {
+  if (void *p = hook::original_import("ws2_32.dll", "#10")) {
+    return p;
+  }
+  return hook::original_import("wsock32.dll", "#12");
 }
 
 uint32_t to_network_ip(const uint32_t host_ip) {
@@ -185,7 +195,7 @@ int WINAPI hook_ioctlsocket(const SOCKET s, const long cmd, u_long *argp) {
     socket_map[s].non_blocking = (*argp != 0);
   }
   using fn = int(WINAPI *)(SOCKET, long, u_long *);
-  const auto orig = reinterpret_cast<fn>(orig_winsock("#12"));
+  const auto orig = reinterpret_cast<fn>(orig_ioctlsocket());
   clear_virtual_wsa_error();
   return orig ? orig(s, cmd, argp) : 0;
 }
@@ -436,14 +446,16 @@ public:
   }
 
   void *load_import(const std::string_view library, const std::string_view function) override {
-    if (!equals_ci(library, "wsock32.dll") && !equals_ci(library, "ws2_32.dll")) {
+    const bool is_wsock32 = equals_ci(library, "wsock32.dll");
+    const bool is_ws2_32 = equals_ci(library, "ws2_32.dll");
+    if (!is_wsock32 && !is_ws2_32) {
       return nullptr;
     }
     if (function == "#3")
       return reinterpret_cast<void *>(hook_closesocket);
     if (function == "#4")
       return reinterpret_cast<void *>(hook_connect);
-    if (function == "#12")
+    if ((is_wsock32 && function == "#12") || (is_ws2_32 && function == "#10"))
       return reinterpret_cast<void *>(hook_ioctlsocket);
     if (function == "#16")
       return reinterpret_cast<void *>(hook_recv);
